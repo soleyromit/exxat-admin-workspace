@@ -466,6 +466,36 @@ export function noCourseIds(s: V2State, o: MappingOverlay, lists: readonly Skill
   return new Set(skillReach(s, o, "", lists, didactic).filter((r) => r.configured && r.courses === 0).map((r) => r.id))
 }
 
+/** Course mapping's figures band (contract ADMIN-D8 "Course mapping figures band, 2026-12-02"). */
+export interface MappingFigures {
+  /** Configured skills: the ones By skill lists (not configured ones cannot be mapped [REQ IM-09]). */
+  usable: number
+  /** Of those, in no course (`isPlaced` on no offering): By skill's Show "In no course" with no other filter. */
+  inNoCourse: number
+  /** Of those, mandatory on at least one offering. */
+  mandatorySomewhere: number
+  /** Current and upcoming offerings in the course kind shown (By course's default list). */
+  offerings: number
+  /** Of those, offerings with no skill mapped. */
+  offeringsEmpty: number
+}
+
+/**
+ * Setup facts for the whole page, from saved levels (a draft moves only the right pane). The skill figures read the same `skillReach` rows By skill
+ * does, so the In no course figure and its drill have the same length. Mapping is an expectation only [REQ CM-05]: every figure is neutral.
+ */
+export function mappingFigures(rows: readonly SkillReachRow[], offerings: readonly OfferingRow[], didactic = false): MappingFigures {
+  const usable = rows.filter((r) => r.configured)
+  const shown = offerings.filter((r) => !r.past && (didactic || r.kind === "clinical"))
+  return {
+    usable: usable.length,
+    inNoCourse: usable.filter((r) => r.courses === 0).length,
+    mandatorySomewhere: usable.filter((r) => r.mandatoryCourses > 0).length,
+    offerings: shown.length,
+    offeringsEmpty: shown.filter((r) => r.mapped === 0).length,
+  }
+}
+
 export function skillReach(s: V2State, o: MappingOverlay, termId: string, lists: readonly SkillList[] = listsOf(s), didactic = false): SkillReachRow[] {
   const offs = termOfferings(s, termId, didactic)
   const req = cohortRequiredIds(s, lists, offs)

@@ -127,7 +127,14 @@ const BUDGET = {
 const VARIANT_TYPE = { "reviewer/approvals/B": "split", "admin/export/A": "split", "admin/import-ai-review/B": "split", "admin/configure-skill/A": "wizard", "admin/add-skill/A": "split" }
 const PHONE_WORDS = 25
 // Accepted exceptions, each with its decision. Extra allowance per line.
-const EXCEPTIONS = {}
+const EXCEPTIONS = Object.fromEntries(["G", "K", "M", "O", "P", "Q"].map((v) => [
+  `admin/evaluation-settings/${v}`,
+  // Romit 2026-12-02 ("add kpi band to the skills checklist, evaluation methods"): two linked setup figures on a tabbed list (budget 0).
+  { figures: 2, why: "D-EM1202-kpi methods figures band" },
+]).concat([
+  // Romit 2026-12-02 ("add a KPI band to the Skills list screen"): one unlinked setup band on a tabbed list (budget 0), contract ADMIN-D6.
+  ["admin/lists-cohorts/C", { figures: 1, why: "D-EM1202-kpi skill lists figures band" }],
+]))
 const STAFF = new Set(["admin", "reviewer", "director", "course-faculty"])
 const ALT_STUDENT = { "student/my-requests": "stu-g-067", "student/fix-returned": "stu-g-067", "student/record": "stu-g-067" }
 

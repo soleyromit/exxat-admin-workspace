@@ -26,6 +26,7 @@ import { Tabs, TabsContent, TabsCountBadge, TabsList, TabsTrigger } from "@exxat
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from "@exxatdesignux/ui/components/ui/field"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@exxatdesignux/ui/components/ui/alert-dialog"
 import { DataTable } from "@exxatdesignux/ui/components/data-table"
+import { KeyMetrics, type MetricItem } from "@exxatdesignux/ui/components/ui/key-metrics"
 import type { ColumnDef } from "@exxatdesignux/ui/components/data-table/types"
 import { useIsMobile } from "@exxatdesignux/ui/hooks/use-mobile"
 import { cn } from "@exxatdesignux/ui/lib/utils"
@@ -53,7 +54,7 @@ import { resolveRule, skillRuleOf } from "@/lib/lab/program-settings"
 import { detailsOf } from "@/lib/lab/details"
 import { programIssues } from "@/lib/lab/program-settings"
 import { passChip } from "@/lib/lab/rule-path"
-import { PROGRAM_METHOD_ID, createMethod, deleteBlocked, deleteMethod, duplicateMethod, methodById, methodImpact, methodsOf, nameIssue, saveMethod, updateMethodMeta, type EvaluationMethod } from "@/lib/lab/methods"
+import { PROGRAM_METHOD_ID, createMethod, deleteBlocked, deleteMethod, duplicateMethod, methodById, methodFigures, methodImpact, methodsOf, nameIssue, saveMethod, updateMethodMeta, type EvaluationMethod } from "@/lib/lab/methods"
 import { useV2Hydrated, useV2State, useV2Store } from "@/lib/v2/react"
 import { aNoun, capitalize, inSentence, skillNoun, skillNounPlural, countSkills } from "@/lib/lab/terms"
 
@@ -940,6 +941,50 @@ export function LoadingBlock() {
 }
 
 /** Zero state: only the way in [CALL 11-16]. */
+/**
+ * The Methods tab's figures band (D-EM1202-kpi, Proposed; Romit 2026-12-02 "add kpi band to the skills checklist, evaluation methods";
+ * contract ADMIN-D3 "Methods figures band"). Four setup facts from `methodFigures`, active skills only (D-X14). None repeats a number
+ * the page already shows: the tab counts and each row's Skills count stay where they are. A figure links only where a list of the
+ * same length exists (the Library filtered to active skills by configuration); the rest are plain values. Amber only on skills
+ * with no method, the one figure that blocks use [REQ SC-02, IM-09].
+ */
+export function MethodFiguresBand({ show = true }: { /** Always mounted, shown or not: a sibling that comes and goes before the tabs would move their ids at hydration. */ show?: boolean }) {
+  const state = useV2State()
+  const to = useLabHref()
+  const f = React.useMemo(() => methodFigures(state), [state])
+  const nouns = capitalize(skillNounPlural())
+  const metrics: MetricItem[] = [
+    {
+      id: "not-configured",
+      label: `${nouns} not configured`,
+      value: f.notConfigured.toLocaleString("en-US"),
+      delta: "",
+      trend: "neutral",
+      description: `of ${f.active.toLocaleString("en-US")} active ${skillNounPlural()}`,
+      href: to("admin/skills-library", { config: "not-configured", status: "active" }),
+      trendPolarity: "lower_is_better",
+      ...(f.notConfigured > 0 ? { alert: "warning" as const } : {}),
+    },
+    {
+      id: "other-methods",
+      label: `${nouns} on other methods`,
+      value: f.otherMethods.toLocaleString("en-US"),
+      delta: "",
+      trend: "neutral",
+      href: to("admin/skills-library", { config: "edited", status: "active" }),
+      trendPolarity: "informational",
+    },
+    { id: "admin-approves", label: `${nouns} an admin approves`, value: f.adminApproves.toLocaleString("en-US"), delta: "", trend: "neutral", trendPolarity: "informational" },
+    { id: "not-in-use", label: "Methods not in use", value: f.notInUse.toLocaleString("en-US"), delta: "", trend: "neutral", trendPolarity: "lower_is_better" },
+  ]
+  if (!show) return null
+  return (
+    <section aria-label="Methods at a glance" data-figure="kpis" data-region="figures" data-methods-figures>
+      <KeyMetrics variant="flat" size="sm" showHeader={false} metrics={metrics} metricsSingleRow className="px-0 lg:px-0" />
+    </section>
+  )
+}
+
 export function NoMethods({ href }: { href: string }) {
   return (
     <section className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-border p-6" data-methods-empty>
@@ -983,12 +1028,17 @@ export function SettingsHome({ banner, setBanner, missing, pageType = "list", gu
       <PageFrame title={<ReturnTitle plainToLists>{SETTINGS_TITLE}</ReturnTitle>} className="flex-1" actions={action}>
         {missing ? <ResultBanner banner={{ variant: "warning", title: "This method was deleted or the link is out of date." }} onDismiss={nav.close} /> : null}
         {banner ? <ResultBanner banner={banner} onDismiss={() => setBanner(null)} /> : null}
+        {/* The figures band (D-EM1202-kpi) sits under the header and above the tabs, as the DS ListPageTemplate places `metrics` (header, metrics, views,
+            table), so it stays put on both tabs. Only once a method exists: a new program keeps its one-line empty state. */}
+        <MethodFiguresBand show={hydrated && count > 0} />
         <Tabs value={nav.tab} onValueChange={setTab} className="flex min-w-0 flex-1 flex-col gap-4">
           <TabsList variant="line" ariaLabel={SETTINGS_TITLE}>
             <TabsTrigger value="methods">Methods{hydrated ? <TabsCountBadge count={count} /> : null}</TabsTrigger>
             <TabsTrigger value="details" data-details-tab>Details{hydrated ? <TabsCountBadge count={detailCount} /> : null}</TabsTrigger>
           </TabsList>
-          <TabsContent value="methods" className="mt-0 flex min-w-0 flex-1 flex-col">{hydrated ? children : <LoadingBlock />}</TabsContent>
+          <TabsContent value="methods" className="mt-0 flex min-w-0 flex-1 flex-col gap-4">
+            {hydrated ? children : <LoadingBlock />}
+          </TabsContent>
           <TabsContent value="details" className="mt-0">
             {hydrated ? <DetailsTable adding={addingDetail} setAdding={setAddingDetail} onBanner={setBanner} /> : <LoadingBlock />}
           </TabsContent>

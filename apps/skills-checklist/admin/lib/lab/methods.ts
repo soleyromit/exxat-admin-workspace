@@ -335,3 +335,46 @@ export function setSkillMethod(s: V2State, skillId: string, methodId: string, op
   if (m.program) return applyDefaultConfiguration(state, skillId, opts)
   return saveSkillSettings(state, skillId, skillRuleUnder(m.rule, k), { ...opts, edited: true })
 }
+
+// =====================================================================================================================
+// Appended 2026-12-02 (D-EM1202-kpi, Proposed; Romit: "add kpi band to the skills checklist, evaluation methods"). The Methods tab's
+// figures band reads only this. Active skills only (D-X14, REQ SL-11); nothing here repeats a number the table already shows.
+// =====================================================================================================================
+import { statusOf } from "./program-settings"
+
+export interface MethodFigures {
+  /** Active skills: the one denominator. */
+  active: number
+  /** Active skills with no method [REQ SC-02, IM-09]: the Library's `?config=not-configured` list. */
+  notConfigured: number
+  /** Active skills on a method other than the program's (Custom): the Library's `?config=edited` list. */
+  otherMethods: number
+  /** Active, configured skills whose method has an admin approve before it counts. */
+  adminApproves: number
+  /** Methods with no skills, except the program's saved method, which new skills use. */
+  notInUse: number
+}
+
+export function methodFigures(s: V2State): MethodFigures {
+  const methods = methodsOf(s)
+  const byId = new Map<string, EvaluationMethod>()
+  for (const m of methods) for (const id of m.skillIds) if (!byId.has(id)) byId.set(id, m)
+  let active = 0
+  let notConfigured = 0
+  let otherMethods = 0
+  let adminApproves = 0
+  for (const k of s.skills) {
+    if (statusOf(k) !== "active") continue
+    active++
+    const config = configurationOf(s, k)
+    if (config === "not-configured") {
+      notConfigured++
+      continue
+    }
+    if (config === "edited") otherMethods++
+    const rule = byId.get(k.id)?.rule
+    if (rule?.approvalRequired) adminApproves++
+  }
+  const notInUse = methods.filter((m) => !(m.program && m.saved) && m.skillIds.length === 0).length
+  return { active, notConfigured, otherMethods, adminApproves, notInUse }
+}

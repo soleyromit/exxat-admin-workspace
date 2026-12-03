@@ -1176,3 +1176,41 @@ for the session. To see them in place, [open any method] and choose Preview.    
 - The closing link opens the first method (`?method=<id>`, variant and return context kept, `tab` dropped). Q keeps its panel's Settings / Preview tab in component state, so the link cannot land on Preview itself; it reads "open any method and choose Preview". With no method, the line ends "Once a method exists, its Preview shows them in place." (no link).
 - Known gap, not fixed here: the method Preview's "From the student" block still reads the method's own fields (Course, where it was done, Date performed), not this table [INFER, flagged in D-EM1116-c], so the closing line's promise holds only partly until Preview reads `detailsOf`.
 - Test: `admin/tests/lab/details-table.test.tsx`.
+
+### Methods figures band, 2026-12-02 (Romit: "add kpi band to the skills checklist, evaluation methods"; Proposed, D-EM1202-kpi)
+
+Amends the Methods tab of every variant through `SettingsHome` (Q is the default). Romit's request narrows D-L6 / D-X31 ("no reporting figures on a setup step") for this page only: the figures are setup facts (what the methods reach), not attainment, and none repeats a number already on the page (the Methods and Details tab counts and each row's Skills count stay the only places those appear).
+
+Requirements this band serves (quoted from `docs/source/requirements.extracted.txt`):
+- SC-02 "A skill is evaluated by exactly one model. The model must be chosen explicitly; no default is assumed, and a skill cannot be put into use without one." The band names how many active skills still have none.
+- IM-09 "Imported skills are created unconfigured and are distinguishable as such. An unconfigured skill cannot be mapped to a course offering and cannot be submitted against." The figure links to exactly those skills in the Library.
+- SL-11 "Deactivating a skill withdraws it ... from reporting scope". Every figure counts active skills only (D-X14).
+
+```
+Evaluation methods                                                     [New method]
+Methods 6 | Details 4
+┌ Skills not configured ┬ Skills on other methods ┬ Skills an admin approves ┬ Methods not in use ┐
+│ 0   (amber when > 0)  │ 12  (link)              │ 8                        │ 0                  │
+│ of 176 active skills  │                         │                          │                    │
+└───────────────────────┴─────────────────────────┴──────────────────────────┴────────────────────┘
+(seed values, 2026-12-02)
+┌ Method ... (shared MethodsTable, unchanged) ...                                                        ┐
+```
+
+| Figure | Formula (`methodFigures` in `lib/lab/methods.ts`) | Link | Tone |
+|---|---|---|---|
+| Skills not configured | active skills whose `configurationOf` is `not-configured`; caption "of N active skills" (the one denominator, said once) | Library `?config=not-configured&status=active` (same list, same length) | DS `alert: "warning"` when > 0; neutral at 0 |
+| Skills on other methods | active skills whose `configurationOf` is `edited` (Custom: a method other than the program's) | Library `?config=edited&status=active` (same list, same length) | neutral |
+| Skills an admin approves | active, configured skills whose method has `approvalRequired` | none (no list of that exact scope exists; a link would break "drill length equals figure") | neutral |
+| Methods not in use | methods with no skills, except the program's saved method (it serves new skills) | none: the rows are in the table directly below, Skills column 0 | neutral |
+
+- DS `KeyMetrics variant="flat" size="sm" showHeader={false} metricsSingleRow`, through `LabKeyMetrics` (keeps the option set on the link), as every sibling lab band (dashboard, import review). Max 4 cells (exxat-kpi-max-four). No progress bars, no deltas, no charts.
+- Placement: inside the Methods tab, above the table (the figures are about methods; the Details tab does not show them). Rendered only when hydrated and at least one method exists: a new program keeps its one-line empty state with New method and no alarm.
+- Words come from the glossary ("Not configured"; the program noun via `skillNounPlural()`); no "items", no "pending".
+- Rejected: "Skills the student rates first" (174 of 176 in the seed: a figure that is nearly the whole denominator tells nothing); the methods count (already the Methods tab badge).
+- Density: every registered variant is `pageType: list` with tabs, budget 0 figures (counted as linked values in `tests/lab/density-budget.mjs`). Two figures link, so G, K, M, O, P and Q carry a named exception (`EXCEPTIONS`, figures +2, D-EM1202-kpi). The four visible numbers are a deliberate choice asked for by Romit, reported rather than hidden.
+- Test: `admin/tests/lab/methods.test.ts` ("methods figures").
+
+### Methods figures band, position amendment, 2026-12-02
+
+Validated against the DS position rule (ListPageTemplate `list-page.tsx` 121-124, 580-586: header, metrics, views, table) on Romit's ask. The band sat inside the Methods tab, below the tabs: a deviation. It now sits under the header and any banner, above the Methods | Details tabs, on both tabs, in every variant (`SettingsHome` for K, M, O, P, Q; G's own page). This answers the ledger D-EM1202-kpi open question "above the tabs" in the DS's favour; the ledger row is not edited yet. The band is always mounted (`show` prop) so the tab ids match at hydration (the inside-tab move first caused a Radix id mismatch on the default tab, now gone).

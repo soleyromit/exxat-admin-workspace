@@ -516,3 +516,30 @@ Select shows row and group boxes and Select all; ticking shows the selection bar
 ```
 No verdict, no "Not sure" or "Not added" groups, no reason tags. Only formatting lines are dropped. Review step unchanged.
 
+
+## Skill lists figures band, 2026-12-02
+
+Romit 2026-12-02 ("add a KPI band to the Skills list screen"; Proposed, the figures are the design lead's). Position rule (DS ListPageTemplate, `@exxatdesignux/ui` `src/components/templates/list-page.tsx` 121-124, 580-586: header, metrics, views toolbar, table): under the page header and result banner, above the Skill lists | Categories | Tags tabs, on every tab. Not in the Set up skills step (D-L6), not while loading, in a demo state or with no list.
+
+```
+Skill lists                                                         [New skill list]
+┌ Students on no skill list ┬ Student groups on no skill list ┬ Skill lists not assigned ┬ Active skills on no skill list ┐
+│ 0 (amber when > 0)        │ 3                               │ 0                        │ 24                             │
+│ of 123 students           │ of 7 groups                     │                          │ of 176 active skills           │
+└───────────────────────────┴─────────────────────────────────┴──────────────────────────┴────────────────────────────────┘
+Skill lists 1 | Categories 45 | Tags 3
+(table unchanged)                                                      (seed values)
+```
+
+| Figure | Formula (`listFigures` in `lib/lab/lists.ts`) | Link | Tone |
+|---|---|---|---|
+| Students on no skill list | students `listsByStudent` does not reach (same reading as `studentsWithNoList`, Reports, Coverage) | none (no list of exactly these students exists) | DS `alert: "warning"` when > 0 |
+| Student groups on no skill list | groups (with custom ones) no assigned list gives an active skill, as Coverage's "Not assigned" | none: Coverage shows them among all groups, not a list of this length | neutral |
+| Skill lists not assigned | lists with no group and no named student (the table's Not assigned tags) | none (the table's Assignment filter is not in the URL) | neutral; the rows carry the amber tag |
+| Active skills on no skill list | active skills (D-X14) no skill list holds | none | neutral |
+
+- DS `KeyMetrics variant="flat" size="sm" showHeader={false} metricsSingleRow`, the Methods band's settings. 4 cells max. No progress bars, deltas or charts. Words via `lib/lab/terms.ts` (`skillListNoun`, `skillNounPlural`).
+- Rejected: number of lists (the tab badge), students per list and skills per list (table cells), students on more than one list (0 in the seed with one list; lists are never merged anyway).
+- Always mounted (`show` prop), so the tabs after it keep their ids at hydration. The page's existing Radix id mismatch on its tabs predates this band (checked with the band removed).
+- Density: `pageType: list` with tabs, budget 0 figures; named exception `admin/lists-cohorts/C` +1 in `tests/lab/density-budget.mjs`.
+- Test: `admin/tests/lab/setup-figures.test.ts`.

@@ -37,6 +37,8 @@ import type { MappingOverlay } from "@/lib/lab/mapping"
 import { OfferingPanel, PickList, SkillPanel, TwoPane, courseKindField, inPlace, offeringShortLine, type PickRow, type Show as LevelShow } from "@/components/lab/admin-a/mapping-parts"
 import { AppliedFilterChips, FilterSelect, FiltersControl, LevelGlyph, NUM_LINK, SearchField, fmt, type FilterField } from "@/components/lab/admin-a/parts"
 import { customGroupsStore } from "@/components/lab/admin-a/use-admin-data"
+import { MappingFiguresBand } from "@/components/lab/admin-a/setup-figures"
+import { useEmbeddedStep } from "@/components/lab/layout/embedded"
 
 export type MappingBy = "skill" | "course" | "coverage"
 type Show = "" | "incourse" | "nocourse"
@@ -83,9 +85,12 @@ export function MappingViews({ m }: { m: MappingModel; fallback?: MappingBy }) {
       />
     </div>
   )
+  // The figures band under the header, above the view switch (DS ListPageTemplate order). Not inside a Set up skills step (D-L6).
+  const embedded = useEmbeddedStep() !== null
   if (m.nothingToMap) return <>{toggle}{m.nothingToMap}</>
   return (
     <>
+      <MappingFiguresBand m={m} show={!embedded} />
       {toggle}
       {by === "skill" ? <BySkill m={m} /> : by === "course" ? <ByCourse m={m} /> : <Coverage m={m} />}
     </>

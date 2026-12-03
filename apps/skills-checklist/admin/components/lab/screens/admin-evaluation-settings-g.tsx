@@ -44,6 +44,7 @@ import { useDialogDiscard } from "@/components/lab/shared/unsaved-guard"
 import { EmptyBlock } from "@/components/lab/empty-block"
 import { CHECKOFF_GRANT_LABEL, CHECKOFF_SWITCH_LABEL, CheckOffGrantNote, ModelSection, ScaleField, checkOffGrantSelect, withCheckOffPatch, type SectionProps } from "@/components/lab/configure/fields"
 import { DetailsTable } from "@/components/lab/configure/details-table"
+import { MethodFiguresBand } from "@/components/lab/methods/method-parts"
 import { ProgramPreviewDialog } from "@/components/lab/configure/settings-dialogs"
 import { EVALUATION_SETTINGS_TITLE } from "@/components/lab/configure/program-layout"
 import { ChangedMark, FieldBlock, LevelsField, OutcomesField, QUESTIONS_SHOWN, QuestionCountsWhen, QuestionsField, ReorderHelp, ScoredCountsWhen } from "@/components/lab/configure/settings-sheet"
@@ -299,12 +300,16 @@ function MethodsList() {
       <PageFrame title={<ReturnTitle plainToLists>{LIST_TITLE}</ReturnTitle>} className="flex-1" actions={action}>
         {missing ? <ResultBanner banner={{ variant: "warning", title: "This method was deleted or the link is out of date." }} onDismiss={nav.close} /> : null}
         {banner ? <ResultBanner banner={banner} onDismiss={() => setBanner(null)} /> : null}
+        {/* The figures band (D-EM1202-kpi), as in every SettingsHome variant: under the header, above the tabs (DS ListPageTemplate order). */}
+        <MethodFiguresBand show={hydrated && methods.length > 0} />
         <Tabs value={tab} onValueChange={setTab} className="flex min-w-0 flex-col gap-4">
           <TabsList variant="line" ariaLabel={LIST_TITLE}>
             <TabsTrigger value="methods">Methods{hydrated ? <TabsCountBadge count={methods.length} /> : null}</TabsTrigger>
             <TabsTrigger value="details" data-details-tab>Details{hydrated ? <TabsCountBadge count={detailCount} /> : null}</TabsTrigger>
           </TabsList>
-          <TabsContent value="methods" className="mt-0">{methodsBody}</TabsContent>
+          <TabsContent value="methods" className="mt-0 flex min-w-0 flex-col gap-4">
+            {methodsBody}
+          </TabsContent>
           <TabsContent value="details" className="mt-0">
             {hydrated ? <DetailsTable adding={addingDetail} setAdding={setAddingDetail} onBanner={setBanner} /> : <div aria-busy="true"><Skeleton className="h-64 w-full" aria-label="Loading" /></div>}
           </TabsContent>

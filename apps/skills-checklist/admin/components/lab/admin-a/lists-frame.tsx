@@ -25,6 +25,7 @@ import { useV2Store } from "@/lib/v2/react"
 import { UPLOAD_RESULT_KEY } from "@/lib/lab/upload-result"
 import { groupLabel, listForOldLink, programLists, setupDone, skillLists, type SkillList } from "@/lib/lab/lists"
 import { SETUP_CONFIGURE, SETUP_PARAM } from "@/lib/lab/return-to"
+import { ListFiguresBand } from "./setup-figures"
 
 export interface ListsContext extends AdminData {
   model: ListsModel
@@ -46,7 +47,7 @@ export function ListsFrame({ variant, children }: { variant: string; children: R
   const vocab = params?.get("tab")
   if (variant !== "setup" && isVocabularySection(vocab)) {
     return (
-      <Shell variant={variant} onNew={() => undefined} newInBody tab={vocab}>
+      <Shell variant={variant} onNew={() => undefined} newInBody tab={vocab} figures={data.ready && !data.demo}>
         <SettingsPage scope="vocabulary" embedded />
       </Shell>
     )
@@ -173,7 +174,7 @@ function Ready({ data, variant, children }: { data: AdminData; variant: string; 
   )
   else body = children(c)
   return (
-    <Shell variant={variant} onNew={() => actions.openNew()} newInBody={data.ready && noLists} banner={actions.banner}>
+    <Shell variant={variant} onNew={() => actions.openNew()} newInBody={data.ready && noLists} banner={actions.banner} figures={data.ready && !data.demo && !noLists}>
       {body}
       {actions.dialogs}
     </Shell>
@@ -202,7 +203,7 @@ function ListsTabs({ value, children }: { value: ListsTab; children: React.React
   )
 }
 
-function Shell({ variant, onNew, newInBody = false, banner, tab = "lists", children }: { variant: string; onNew: () => void; /** The empty state offers New skill list itself: it shows once. */ newInBody?: boolean; banner?: React.ReactNode; tab?: ListsTab; children: React.ReactNode }) {
+function Shell({ variant, onNew, newInBody = false, banner, tab = "lists", figures = false, children }: { variant: string; onNew: () => void; /** The empty state offers New skill list itself: it shows once. */ newInBody?: boolean; banner?: React.ReactNode; tab?: ListsTab; /** The figures band (contract ADMIN-D6, 2026-12-02): not while loading, in a demo state, or with no list. */ figures?: boolean; children: React.ReactNode }) {
   const body = (
     <div className="flex flex-col gap-4" data-page-type="list" data-admin-lab={`lists-${variant}`}>
       {banner}
@@ -218,6 +219,8 @@ function Shell({ variant, onNew, newInBody = false, banner, tab = "lists", child
   return (
     <PageFrame title={capitalize(skillListsNoun())} actions={actions}>
       <HostActionsSlot.Provider value={tab === "lists" ? null : slot}>
+        {/* The figures band under the header, above the tabs (DS ListPageTemplate order), on every tab. Never in the Set up skills step (D-L6: no figures on a setup step). */}
+        <ListFiguresBand show={variant !== "setup" && figures} />
         {variant === "setup" ? body : <ListsTabs value={tab}>{body}</ListsTabs>}
       </HostActionsSlot.Provider>
     </PageFrame>

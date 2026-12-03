@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 import { createSeed } from "@/lib/v2/seed"
 import { newProgramSeed } from "@/lib/lab/new-program"
 import type { V2State } from "@/lib/v2/types"
-import { createMethod, deleteBlocked, deleteMethod, duplicateMethod, methodById, methodsOf, nameIssue, PROGRAM_METHOD_ID, renameMethod, saveMethod } from "@/lib/lab/methods"
-import { skillRuleOf } from "@/lib/lab/program-settings"
+import { createMethod, deleteBlocked, deleteMethod, duplicateMethod, methodById, methodFigures, methodsOf, nameIssue, PROGRAM_METHOD_ID, renameMethod, saveMethod } from "@/lib/lab/methods"
+import { configurationOf, skillRuleOf, statusOf } from "@/lib/lab/program-settings"
 
 const seed = createSeed()
 const fresh = (): V2State => newProgramSeed()
@@ -83,5 +83,43 @@ describe("Evaluation methods (D-EM1116)", () => {
     expect(methodById(r.state, m.id)?.rule.outcomeLabels).toEqual(["Pass", "Not yet"])
     const bad = saveMethod(seed, m.id, { ...next, outcomeLabels: ["Pass", "Pass"] }, opts)
     expect(bad.ok).toBe(false)
+  })
+})
+
+describe("Methods figures band (D-EM1202-kpi)", () => {
+  it("counts active skills only, and the not-configured figure equals the Library list it links to [REQ SC-02, IM-09, SL-11]", () => {
+    const f = methodFigures(seed)
+    const active = seed.skills.filter((k) => statusOf(k) === "active")
+    expect(f.active).toBe(active.length)
+    expect(f.notConfigured).toBe(active.filter((k) => configurationOf(seed, k) === "not-configured").length)
+    expect(f.adminApproves + f.notConfigured).toBeLessThanOrEqual(f.active)
+    // The second linked figure equals the Library list it opens (active, Custom).
+    expect(f.otherMethods).toBe(active.filter((k) => configurationOf(seed, k) === "edited").length)
+    expect(f.notConfigured + f.otherMethods).toBeLessThanOrEqual(f.active)
+  })
+
+  it("a deactivated skill leaves every figure", () => {
+    const k = seed.skills.find((x) => statusOf(x) === "active")!
+    const s: V2State = { ...seed, skills: seed.skills.map((x) => (x.id === k.id ? { ...x, active: false } : x)) }
+    expect(methodFigures(s).active).toBe(methodFigures(seed).active - 1)
+  })
+
+  it("a new program: every active skill is not configured and nothing else is counted", () => {
+    const s = fresh()
+    const f = methodFigures(s)
+    expect(f.notConfigured).toBe(f.active)
+    expect(f.adminApproves).toBe(0)
+    expect(f.otherMethods).toBe(0)
+    expect(f.notInUse).toBe(0)
+  })
+
+  it("a new method with no skills is not in use; the program's saved method never is", () => {
+    const before = methodFigures(seed).notInUse
+    const r = createMethod(seed, "Unused method")
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(methodFigures(r.state).notInUse).toBe(before + 1)
+    const program = methodsOf(seed).find((m) => m.program)!
+    expect(program.saved).toBe(true)
   })
 })

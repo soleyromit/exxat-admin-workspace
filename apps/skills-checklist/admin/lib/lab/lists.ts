@@ -224,6 +224,45 @@ export function studentsAssigned(s: V2State, skillId: string, lists: readonly Sk
 /** The program's skill lists (what the Skill lists page and every picker show). */
 export const skillLists = (lists: readonly SkillList[]): SkillList[] => lists.filter((l) => !l.individual)
 
+/** The Skill lists page's figures band (contract ADMIN-D6 "Skill lists figures band, 2026-12-02"). */
+export interface ListFigures {
+  students: number
+  /** Students on no list: the same reading as `studentsWithNoList` (Reports, Coverage). */
+  noList: number
+  groups: number
+  /** Student groups no list is assigned to: Coverage's "Not assigned" rows. */
+  groupsNoList: number
+  /** Lists with no student group and no named student: the table's Not assigned tags. */
+  unassignedLists: number
+  /** Active skills (D-X14) that no skill list holds. */
+  activeSkills: number
+  skillsOnNoList: number
+}
+
+/**
+ * Setup facts for the Skill lists page; none is a number the table already prints (the list count is the tab badge, each row has its own Students and
+ * Skills). `groups` are the program's student groups with its custom ones, as Coverage counts them.
+ */
+export function listFigures(s: V2State, groups: readonly StudentGroup[] = studentGroups(s), lists: readonly SkillList[] = programLists(s)): ListFigures {
+  const all = skillLists(lists)
+  const by = listsByStudent(s, lists)
+  const students = s.people.filter((p) => p.kind === "student")
+  const held = new Set(all.flatMap((l) => l.skillIds))
+  const active = s.skills.filter((k) => k.active !== false)
+  // As Coverage reads it (`setupResult`): a group counts as on a list only through a list that gives it an active skill.
+  const activeIds = new Set(active.map((k) => k.id))
+  const onAList = new Set(lists.filter((l) => listHasAssignment(l) && l.skillIds.some((id) => activeIds.has(id))).flatMap((l) => l.groupIds))
+  return {
+    students: students.length,
+    noList: students.filter((p) => !by.has(p.id)).length,
+    groups: groups.length,
+    groupsNoList: groups.filter((g) => !onAList.has(g.id)).length,
+    unassignedLists: all.filter((l) => !listHasAssignment(l)).length,
+    activeSkills: active.length,
+    skillsOnNoList: active.filter((k) => !held.has(k.id)).length,
+  }
+}
+
 /**
  * The skill lists reaching a set of students (those holding any of them, through a group or by name): Reports shows one at a
  * time and never merges them (stakeholder review 2026-11-04).
