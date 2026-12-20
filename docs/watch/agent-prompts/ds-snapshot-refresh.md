@@ -85,3 +85,7 @@ If any step fails or produces unexpected output:
 **Symptom:** After successfully pushing via MCP, the stop hook (`stop-hook-git-check.sh`) fires with "There are uncommitted changes." The local working tree has the modified snapshot but HEAD is detached; `git checkout main` is blocked because git won't overwrite the locally-modified file.
 **Cause:** The MCP push commits to GitHub but does not update the local working tree. The detached HEAD means the stash target is "(no branch)". Git refuses `checkout main` when the local file differs from both the current HEAD and the target branch.
 **Fix:** `git stash && git checkout main && git fetch origin main && git reset --hard origin/main`. The stash saves the local change, checkout reattaches HEAD, fetch pulls the MCP commit, and reset syncs the working tree to origin/main (which already has the correct file content). The stash can then be dropped.
+
+### 2026-12-20: GitHub contents API write blocked; plain git push works
+**Symptom:** `gh api -X PUT .../contents/...` returns 403 "Write access to this GitHub API path is not permitted through this proxy" (and `mcp__github__*` tools are not available).
+**Fix:** Run `git stash && git checkout main && git fetch origin main && git reset --hard origin/main && git stash pop`, then commit and `git push origin main` normally. This succeeded.
