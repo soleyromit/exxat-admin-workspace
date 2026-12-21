@@ -2044,6 +2044,118 @@
         "docs/watch/flags/system.md",
         "docs/watch/updates-log.json"
       ]
+    },
+    {
+      "id": "2026-12-21-compliance-violation-2026-12-21-pce-052",
+      "date": "2026-12-21",
+      "product": "pce",
+      "type": "compliance-violation",
+      "title": "New GUARDRAIL-opacity-60 in apps/pce/admin/components/data-table/index.tsx",
+      "what": "Lines [1046]",
+      "why": "Weekly compliance sweep.",
+      "source": "compliance-sweep",
+      "severity": "P3",
+      "consequence": "opacity-60 can drop text contrast below WCAG 4.5:1.",
+      "fixLevel": "Use a --muted-foreground token or disabled state instead.",
+      "files": [
+        "apps/pce/admin/components/data-table/index.tsx"
+      ]
+    },
+    {
+      "id": "2026-12-21-compliance-violation-2026-12-21-pce-053",
+      "date": "2026-12-21",
+      "product": "pce",
+      "type": "compliance-violation",
+      "title": "New GUARDRAIL-opacity-60 in apps/pce/admin/app/(app)/page.tsx",
+      "what": "Lines [44]",
+      "why": "Weekly compliance sweep.",
+      "source": "compliance-sweep",
+      "severity": "P3",
+      "consequence": "opacity-60 can drop text contrast below WCAG 4.5:1.",
+      "fixLevel": "Use a --muted-foreground token or disabled state instead.",
+      "files": [
+        "apps/pce/admin/app/(app)/page.tsx"
+      ]
+    },
+    {
+      "id": "2026-12-21-compliance-violation-2026-12-21-pce-054",
+      "date": "2026-12-21",
+      "product": "pce",
+      "type": "compliance-violation",
+      "title": "New GUARDRAIL-opacity-60 in apps/pce/admin/app/(app)/admin/page.tsx",
+      "what": "Lines [86]",
+      "why": "Weekly compliance sweep.",
+      "source": "compliance-sweep",
+      "severity": "P3",
+      "consequence": "opacity-60 can drop text contrast below WCAG 4.5:1.",
+      "fixLevel": "Use a --muted-foreground token or disabled state instead.",
+      "files": [
+        "apps/pce/admin/app/(app)/admin/page.tsx"
+      ]
+    },
+    {
+      "id": "2026-12-21-compliance-violation-2026-12-21-exam-055",
+      "date": "2026-12-21",
+      "product": "exam-management",
+      "type": "compliance-violation",
+      "title": "New GUARDRAIL-opacity-60 in apps/exam-management/admin/components/stub-button.tsx",
+      "what": "Lines [18, 48]",
+      "why": "Weekly compliance sweep.",
+      "source": "compliance-sweep",
+      "severity": "P3",
+      "consequence": "opacity-60 can drop text contrast below WCAG 4.5:1.",
+      "fixLevel": "Use a --muted-foreground token or disabled state instead.",
+      "files": [
+        "apps/exam-management/admin/components/stub-button.tsx"
+      ]
+    },
+    {
+      "id": "2026-12-21-compliance-violation-2026-12-21-exam-056",
+      "date": "2026-12-21",
+      "product": "exam-management",
+      "type": "compliance-violation",
+      "title": "New GUARDRAIL-opacity-60 in apps/exam-management/admin/components/data-table/index.tsx",
+      "what": "Lines [1045]",
+      "why": "Weekly compliance sweep.",
+      "source": "compliance-sweep",
+      "severity": "P3",
+      "consequence": "opacity-60 can drop text contrast below WCAG 4.5:1.",
+      "fixLevel": "Use a --muted-foreground token or disabled state instead.",
+      "files": [
+        "apps/exam-management/admin/components/data-table/index.tsx"
+      ]
+    },
+    {
+      "id": "2026-12-21-compliance-violation-2026-12-21-exam-057",
+      "date": "2026-12-21",
+      "product": "exam-management",
+      "type": "compliance-violation",
+      "title": "New GUARDRAIL-opacity-60 in apps/exam-management/admin/app/(app)/assessments/[id]/assessment-landing-client.tsx",
+      "what": "Lines [815]",
+      "why": "Weekly compliance sweep.",
+      "source": "compliance-sweep",
+      "severity": "P3",
+      "consequence": "opacity-60 can drop text contrast below WCAG 4.5:1.",
+      "fixLevel": "Use a --muted-foreground token or disabled state instead.",
+      "files": [
+        "apps/exam-management/admin/app/(app)/assessments/[id]/assessment-landing-client.tsx"
+      ]
+    },
+    {
+      "id": "2026-12-21-compliance-violation-2026-12-21-exam-058",
+      "date": "2026-12-21",
+      "product": "exam-management",
+      "type": "compliance-violation",
+      "title": "New GUARDRAIL-raw-button in apps/exam-management/admin/app/(app)/students/[id]/student-detail-client.tsx",
+      "what": "Lines [725]",
+      "why": "Weekly compliance sweep.",
+      "source": "compliance-sweep",
+      "severity": "P2",
+      "consequence": "Raw <button> bypasses DS focus, size and variant behaviour; inconsistent a11y.",
+      "fixLevel": "Replace with DS Button with explicit variant + size.",
+      "files": [
+        "apps/exam-management/admin/app/(app)/students/[id]/student-detail-client.tsx"
+      ]
     }
   ]
 }
